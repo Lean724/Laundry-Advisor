@@ -382,6 +382,8 @@ class TestLaundryAdvisorEngine(unittest.TestCase):
             "ru.json",
             "de.json",
             "fr.json",
+            "pl.json",
+            "nl.json",
             "zh-Hans.json",
         ]
         for filename in required_files:

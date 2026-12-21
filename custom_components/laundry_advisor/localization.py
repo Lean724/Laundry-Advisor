@@ -214,6 +214,54 @@ LOCALIZED_STRINGS: Final[dict[str, LocalizedStrings]] = {
         rec_no_window="预计没有合适的户外晾晒时段。",
         rec_tomorrow_better="明天的晾晒条件会明显更好。",
     ),
+    "pl": LocalizedStrings(
+        status_excellent="Doskonały",
+        status_good="Dobry",
+        status_fair="Umiarkowany",
+        status_poor="Słaby",
+        drying_window_none="Brak odpowiedniego okna do suszenia",
+        rec_excellent="Dziś panują doskonałe warunki do suszenia prania.",
+        rec_good="Spodziewane są dobre warunki do suszenia prania.",
+        rec_fair=(
+            "Warunki do suszenia są umiarkowane. "
+            "Wykorzystaj najlepsze dostępne okno."
+        ),
+        rec_poor=(
+            "Warunki do suszenia są słabe. "
+            "Rozważ przełożenie prania."
+        ),
+        rec_rain_after="Dobry dzień na pranie, ale po {time} spodziewany jest deszcz.",
+        rec_no_window=(
+            "Nie oczekuje się odpowiedniego okna do suszenia na zewnątrz."
+        ),
+        rec_tomorrow_better=(
+            "Jutro będą znacznie lepsze warunki do suszenia."
+        ),
+    ),
+    "nl": LocalizedStrings(
+        status_excellent="Uitstekend",
+        status_good="Goed",
+        status_fair="Redelijk",
+        status_poor="Slecht",
+        drying_window_none="Geen geschikt droogvenster",
+        rec_excellent="Vandaag zijn de droogomstandigheden uitstekend.",
+        rec_good="Er worden goede droogomstandigheden verwacht.",
+        rec_fair=(
+            "De droogomstandigheden zijn redelijk. "
+            "Gebruik het beste beschikbare venster."
+        ),
+        rec_poor=(
+            "De droogomstandigheden zijn slecht. "
+            "Overweeg om de was uit te stellen."
+        ),
+        rec_rain_after="Goede dag voor de was, maar na {time} wordt regen verwacht.",
+        rec_no_window=(
+            "Er wordt geen geschikt venster verwacht om buiten te drogen."
+        ),
+        rec_tomorrow_better=(
+            "Morgen biedt aanzienlijk betere droogomstandigheden."
+        ),
+    ),
 }
 
 ALL_DRYING_WINDOW_NONE: Final[frozenset[str]] = frozenset(

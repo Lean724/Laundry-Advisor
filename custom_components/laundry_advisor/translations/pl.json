@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Laundry Advisor",
+        "description": "Wybierz encję pogody, rodzaj prania i opcjonalne lokalne czujniki zewnętrzne używane do obliczania warunków suszenia.",
+        "data": {
+          "weather_entity": "Encja pogody",
+          "forecast_hours": "Horyzont prognozy",
+          "update_interval": "Interwał aktualizacji",
+          "load_type": "Rodzaj wsadu prania",
+          "temperature_sensor": "Lokalny czujnik temperatury zewnętrznej (opcjonalnie)",
+          "humidity_sensor": "Lokalny czujnik wilgotności zewnętrznej (opcjonalnie)",
+          "wind_speed_sensor": "Lokalny czujnik prędkości wiatru (opcjonalnie)"
+        },
+        "data_description": {
+          "weather_entity": "Encja pogody dostarczająca prognozę godzinową lub dzienną.",
+          "forecast_hours": "Liczba godzin prognozy do analizy (3–48 godzin).",
+          "update_interval": "Jak często przeliczać zalecenia prania (5–240 minut).",
+          "load_type": "Grubość tkanin używana do oszacowania czasu suszenia.",
+          "temperature_sensor": "Opcjonalny czujnik temperatury zewnętrznej w czasie rzeczywistym dla bieżącej godziny.",
+          "humidity_sensor": "Opcjonalny czujnik wilgotności zewnętrznej w czasie rzeczywistym dla bieżącej godziny.",
+          "wind_speed_sensor": "Opcjonalny czujnik prędkości wiatru na zewnątrz dla bieżącej godziny."
+        }
+      }
+    },
+    "error": {
+      "invalid_weather_entity": "Wybierz poprawną encję pogody."
+    },
+    "abort": {
+      "already_configured": "Ta encja pogody jest już skonfigurowana."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje Laundry Advisor",
+        "description": "Zaktualizuj encję pogody, horyzont prognozy, rodzaj prania lub lokalne czujniki zewnętrzne.",
+        "data": {
+          "weather_entity": "Encja pogody",
+          "forecast_hours": "Horyzont prognozy",
+          "update_interval": "Interwał aktualizacji",
+          "load_type": "Rodzaj wsadu prania",
+          "temperature_sensor": "Lokalny czujnik temperatury zewnętrznej (opcjonalnie)",
+          "humidity_sensor": "Lokalny czujnik wilgotności zewnętrznej (opcjonalnie)",
+          "wind_speed_sensor": "Lokalny czujnik prędkości wiatru (opcjonalnie)"
+        },
+        "data_description": {
+          "weather_entity": "Encja pogody dostarczająca prognozę godzinową lub dzienną.",
+          "forecast_hours": "Liczba godzin prognozy do analizy (3–48 godzin).",
+          "update_interval": "Jak często przeliczać zalecenia prania (5–240 minut).",
+          "load_type": "Grubość tkanin używana do oszacowania czasu suszenia.",
+          "temperature_sensor": "Opcjonalny czujnik temperatury zewnętrznej w czasie rzeczywistym dla bieżącej godziny.",
+          "humidity_sensor": "Opcjonalny czujnik wilgotności zewnętrznej w czasie rzeczywistym dla bieżącej godziny.",
+          "wind_speed_sensor": "Opcjonalny czujnik prędkości wiatru na zewnątrz dla bieżącej godziny."
+        }
+      }
+    },
+    "error": {
+      "invalid_weather_entity": "Wybierz poprawną encję pogody."
+    }
+  },
+  "selector": {
+    "load_type": {
+      "options": {
+        "light": "Lekkie / Syntetyki",
+        "standard": "Standardowe / Bawełna",
+        "heavy": "Ciężkie / Ręczniki i jeansy"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "laundry_index": {
+        "name": "Indeks suszenia"
+      },
+      "laundry_status": {
+        "name": "Status suszenia",
+        "state": {
+          "excellent": "Doskonały",
+          "good": "Dobry",
+          "fair": "Umiarkowany",
+          "poor": "Słaby"
+        }
+      },
+      "laundry_recommendation": {
+        "name": "Zalecenie dotyczące prania"
+      },
+      "laundry_drying_window": {
+        "name": "Okno suszenia"
+      },
+      "laundry_estimated_drying_time": {
+        "name": "Szacowany czas suszenia"
+      }
+    },
+    "binary_sensor": {
+      "laundry_good_day": {
+        "name": "Dobry dzień na pranie"
+      }
+    }
+  }
+}
