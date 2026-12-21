@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Laundry Advisor",
+        "description": "Kies de weerentiteit, het type wasgoed en optionele lokale buitensensoren voor het berekenen van de droogomstandigheden.",
+        "data": {
+          "weather_entity": "Weerentiteit",
+          "forecast_hours": "Voorspellingshorizon",
+          "update_interval": "Update-interval",
+          "load_type": "Type waslading",
+          "temperature_sensor": "Lokale buitentemperatuursensor (optioneel)",
+          "humidity_sensor": "Lokale buitenluchtvochtigheidssensor (optioneel)",
+          "wind_speed_sensor": "Lokale windsnelheidssensor (optioneel)"
+        },
+        "data_description": {
+          "weather_entity": "Weerentiteit die uur- of dagvoorspellingen levert.",
+          "forecast_hours": "Aantal te analyseren voorspellingsuren (3–48 uur).",
+          "update_interval": "Hoe vaak het wasadvies opnieuw wordt berekend (5–240 minuten).",
+          "load_type": "Stofgewicht dat wordt gebruikt om de droogduur te schatten.",
+          "temperature_sensor": "Optionele realtime buitentemperatuursensor om het huidige uur te verfijnen.",
+          "humidity_sensor": "Optionele realtime luchtvochtigheidssensor om het huidige uur te verfijnen.",
+          "wind_speed_sensor": "Optionele realtime windsnelheidssensor om het huidige uur te verfijnen."
+        }
+      }
+    },
+    "error": {
+      "invalid_weather_entity": "Selecteer een geldige weerentiteit."
+    },
+    "abort": {
+      "already_configured": "Deze weerentiteit is al geconfigureerd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Laundry Advisor-opties",
+        "description": "Werk de weerentiteit, voorspellingshorizon, waslading of lokale buitensensoren bij.",
+        "data": {
+          "weather_entity": "Weerentiteit",
+          "forecast_hours": "Voorspellingshorizon",
+          "update_interval": "Update-interval",
+          "load_type": "Type waslading",
+          "temperature_sensor": "Lokale buitentemperatuursensor (optioneel)",
+          "humidity_sensor": "Lokale buitenluchtvochtigheidssensor (optioneel)",
+          "wind_speed_sensor": "Lokale windsnelheidssensor (optioneel)"
+        },
+        "data_description": {
+          "weather_entity": "Weerentiteit die uur- of dagvoorspellingen levert.",
+          "forecast_hours": "Aantal te analyseren voorspellingsuren (3–48 uur).",
+          "update_interval": "Hoe vaak het wasadvies opnieuw wordt berekend (5–240 minuten).",
+          "load_type": "Stofgewicht dat wordt gebruikt om de droogduur te schatten.",
+          "temperature_sensor": "Optionele realtime buitentemperatuursensor om het huidige uur te verfijnen.",
+          "humidity_sensor": "Optionele realtime luchtvochtigheidssensor om het huidige uur te verfijnen.",
+          "wind_speed_sensor": "Optionele realtime windsnelheidssensor om het huidige uur te verfijnen."
+        }
+      }
+    },
+    "error": {
+      "invalid_weather_entity": "Selecteer een geldige weerentiteit."
+    }
+  },
+  "selector": {
+    "load_type": {
+      "options": {
+        "light": "Licht / Synthetisch",
+        "standard": "Standaard / Katoen",
+        "heavy": "Zwaar / Handdoeken en jeans"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "laundry_index": {
+        "name": "Droogindex"
+      },
+      "laundry_status": {
+        "name": "Droogstatus",
+        "state": {
+          "excellent": "Uitstekend",
+          "good": "Goed",
+          "fair": "Redelijk",
+          "poor": "Slecht"
+        }
+      },
+      "laundry_recommendation": {
+        "name": "Wasadvies"
+      },
+      "laundry_drying_window": {
+        "name": "Droogvenster"
+      },
+      "laundry_estimated_drying_time": {
+        "name": "Geschatte droogtijd"
+      }
+    },
+    "binary_sensor": {
+      "laundry_good_day": {
+        "name": "Goede wasdag"
+      }
+    }
+  }
+}

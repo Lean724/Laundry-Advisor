@@ -44,6 +44,8 @@ SUPPORTED_LANGUAGES: Final[tuple[str, ...]] = (
     "ru",
     "de",
     "fr",
+    "pl",
+    "nl",
     "zh-Hans",
 )
 
