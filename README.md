@@ -1,193 +1,113 @@
 # Laundry Advisor
 
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://github.com/hacs/default)
-[![Marketplace validation](https://github.com/Lean724/Laundry-Advisor/actions/workflows/hacs.yml/badge.svg)](https://github.com/Lean724/Laundry-Advisor/actions/workflows/hacs.yml)
-[![Hassfest](https://github.com/Lean724/Laundry-Advisor/actions/workflows/hassfest.yml/badge.svg)](https://github.com/Lean724/Laundry-Advisor/actions/workflows/hassfest.yml)
+[![Release](https://img.shields.io/github/v/release/Lean724/Laundry-Advisor?color=green)](https://github.com/Lean724/Laundry-Advisor/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Laundry Advisor is a **Home Assistant laundry advisor integration** that analyzes weather forecasts and optional real-time outdoor sensors to recommend the best time to wash clothes and dry laundry outdoors. It combines a laundry weather forecast, outdoor drying conditions, and local sensor data in one Home Assistant integration.
+Know the **best time to wash and dry your clothes outdoors**—at a glance. Laundry Advisor analyzes your local weather forecast and optional outdoor sensors to give you a clear 0–100 drying score, the longest dry window of the day, and an estimated drying time tailored to your laundry load.
 
-It works with any `weather.*` entity that supports Home Assistant's modern
-forecast APIs. The integration is available directly in the Home Assistant
-**Marketplace** (formerly HACS) and follows modern Home Assistant patterns:
-Config Flow, `DataUpdateCoordinator`, diagnostics, translations, `DeviceInfo`,
-entity descriptions, unit conversion, async-first code, and typed Python.
+![Laundry Advisor Dashboard Preview](images/preview.png)
 
-## Architecture Design
+---
 
-Laundry Advisor is built around a single config entry and a single
-`LaundryAdvisorCoordinator`. During setup, the Config Flow asks the user to
-select a `weather.*` entity, forecast horizon, update interval, laundry load
-type, and optional local outdoor sensors (temperature, humidity, and wind
-speed). These values are stored in the config entry and can be updated at any
-time from the integration options flow.
+## What You Get
 
-The coordinator is the only component that talks to Home Assistant weather
-forecast APIs. It uses the official `weather.get_forecasts` action and requests
-hourly forecast data first. If the selected weather provider does not expose
-hourly forecasts, it falls back to daily forecast data and expands each daily
-point into hourly-like points so the same scoring engine can still run. Forecast
-and local sensor values are automatically normalized to Celsius (`°C`) and
-`km/h` using Home Assistant's unit converters before scoring.
+- **Instant Laundry Score (0–100%):** Combines rain risk, humidity, temperature, wind, sunlight, and dew point into one easy-to-read number.
+- **Clear Status & Recommendation:** Turns raw weather data into actionable advice (*Poor*, *Fair*, *Good*, or *Excellent*) in your language.
+- **Optimal Drying Window:** Pinpoints the longest continuous outdoor drying window (e.g. `09:00–17:00`) so you know exactly when to hang clothes out.
+- **Load-Aware Drying Time:** Estimates how long your laundry will take to dry based on load type—**Light / Synthetics**, **Standard / Cotton**, or **Heavy / Towels & Jeans**.
+- **Works with Any Weather Provider:** Uses your existing Home Assistant `weather.*` entity and optionally blends in your real-time outdoor temperature, humidity, and wind sensors for even higher accuracy.
+- **Tomorrow Preview:** Helps you decide whether to wash today or wait until tomorrow.
 
-Forecast data is normalized into `LaundryForecastPoint` objects containing local
-datetime, temperature, humidity, precipitation probability, wind speed,
-condition, dew point, UV index, cloud coverage, and daytime state. The scoring
-engine calculates a 0–100 Laundry Index using weighted factors (rain 40%,
-humidity 25%, temperature 20%, and wind 15%) refined with Vapor Pressure Deficit
-(VPD), dew point depression, UV/cloud cover, and nighttime adjustments.
+### Created Entities
 
-The drying window calculation scans the configured horizon and finds the longest
-continuous sequence where temperature, humidity, rain probability, wind, and dew
-point depression all meet outdoor drying thresholds. The recommendation
-generator combines the index band, rain risk, drying window, and tomorrow
-comparison into a concise localized message.
+| Entity | What It Shows | Example |
+|---|---|---|
+| `sensor.laundry_index` | Overall drying score (`0–100%`) plus hourly breakdown attributes | `84 %` |
+| `sensor.laundry_status` | Drying quality rating | `Excellent` |
+| `sensor.laundry_recommendation` | Short localized advice message | `Good drying conditions expected.` |
+| `sensor.laundry_drying_window` | Best continuous outdoor drying window | `09:00-17:00` |
+| `sensor.laundry_estimated_drying_time` | Estimated hours to dry for your load type | `2.8 h` |
+| `binary_sensor.laundry_good_day` | `on` when conditions are good for outdoor drying | `on` |
 
-## Entities
-
-Laundry Advisor creates these entities:
-
-| Entity | Type | Example value |
-| --- | --- | --- |
-| `sensor.laundry_index` | Sensor | `84 %` |
-| `sensor.laundry_status` | Sensor | `Excellent` |
-| `sensor.laundry_recommendation` | Sensor | `Excellent drying conditions today.` |
-| `sensor.laundry_drying_window` | Sensor | `09:00-17:00` |
-| `sensor.laundry_estimated_drying_time` | Sensor | `2.8 h` |
-| `binary_sensor.laundry_good_day` | Binary sensor | `on` |
-
-`sensor.laundry_index` also exposes rich `extra_state_attributes` for dashboard
-cards (such as `ApexCharts` or `Mushroom`): `rain_score`, `humidity_score`,
-`temperature_score`, `wind_score`, `solar_score`, `vpd_kpa`, `tomorrow_index`,
-`load_type`, `estimated_drying_time`, and the hour-by-hour `hourly_scores`
-curve.
-
-Status bands:
-
-| Index | Status |
-| --- | --- |
-| `0-39` | Poor |
-| `40-59` | Fair |
-| `60-79` | Good |
-| `80-100` | Excellent |
-
-## Calculation
-
-Laundry Index uses a 0–100 scale:
-
-| Factor | Weight | Rule |
-| --- | --- | --- |
-| Rain | 40% | 0% rain gives max score, 100% rain gives zero |
-| Humidity | 25% | <=50% is ideal, 90% is minimum |
-| Temperature | 20% | 22–32 °C is ideal, cold is heavily penalized |
-| Wind | 15% | 8–20 km/h is ideal, calm and very strong wind are penalized |
-| Solar / VPD | Adjustment | UV index, cloud coverage, nighttime penalty, and condensation check |
-
-An hour is suitable for drying when:
-
-- Temperature is at least 15 °C.
-- Humidity is at most 75%.
-- Rain probability is at most 20%.
-- Wind is at least 5 km/h.
-- Dew point depression ($T - T_d$) is at least 2 °C.
-- The weather condition is not rain, snow, hail, or storm rain.
+<!-- ha-marketplace:exclude-start -->
+---
 
 ## Installation
 
 ### Home Assistant Marketplace (Recommended)
 
-[![Open your Home Assistant instance and open Laundry Advisor in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Lean724&repository=Laundry-Advisor&category=integration)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Lean724&repository=Laundry-Advisor&category=integration)
 
-1. In Home Assistant, go to **Settings > Marketplace** (or open **HACS** on Home Assistant 2026.1–2026.10).
-2. Search for **Laundry Advisor** and select it.
-3. Click **Install** (or **Download** in legacy HACS) and follow the on-screen prompts to complete the configuration flow.
+1. In Home Assistant, open **Settings → Marketplace** *(or **HACS** on older versions)*.
+2. Search for **Laundry Advisor** and click **Install** *(or **Download**)*.
+3. Restart Home Assistant if prompted.
+4. Go to **Settings → Devices & Services → Add Integration → Laundry Advisor** and follow the setup wizard.
 
-### Manual installation
+<details>
+<summary>Manual Installation</summary>
 
-Copy the integration folder into your Home Assistant config directory:
+1. Copy `custom_components/laundry_advisor` into your Home Assistant `config/custom_components/` folder.
+2. Restart Home Assistant.
+3. Add **Laundry Advisor** from **Settings → Devices & Services → Add Integration**.
 
-```text
-config/custom_components/laundry_advisor
+</details>
+<!-- ha-marketplace:exclude-end -->
+
+---
+
+## Automation & Dashboard Ideas
+
+- **Morning laundry alert:** Get a push notification at 08:30 whenever it's a great day to wash, including the best drying window and estimated drying time.
+- **Heavy-load reminder:** Trigger a notification for towels or bedding only when `sensor.laundry_index` is above `80`.
+- **Smart washer integration:** Announce on your smart speaker when a wash cycle finishes whether it's better to hang clothes outside or use the dryer.
+
+<details>
+<summary>Example Automation: Morning Good-Day Notification</summary>
+
+```yaml
+alias: Laundry Advisor - Morning Reminder
+trigger:
+  - platform: time
+    at: "08:30:00"
+condition:
+  - condition: state
+    entity_id: binary_sensor.laundry_good_day
+    state: "on"
+action:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: "Great day for laundry!"
+      message: >-
+        {{ states('sensor.laundry_recommendation') }}
+        Best window: {{ states('sensor.laundry_drying_window') }}
+        (est. {{ states('sensor.laundry_estimated_drying_time') }} h).
 ```
 
-Restart Home Assistant, then go to **Settings > Devices & services > Add integration** and search for **Laundry Advisor**.
+</details>
 
-## Configuration
+<details>
+<summary>How the Laundry Score Is Calculated</summary>
 
-The Config Flow and Options Flow let you configure:
+| Factor | Weight | Ideal Conditions |
+|---|---|---|
+| Rain probability | 40% | 0% rain risk |
+| Humidity | 25% | ≤ 50% relative humidity |
+| Temperature | 20% | 22–32 °C |
+| Wind | 15% | 8–20 km/h gentle breeze |
+| Sunlight & Condensation | Adjustment | Accounts for UV, cloud cover, nighttime, and dew point |
 
-- **Weather entity**, for example `weather.forecast_home`.
-- **Forecast horizon**, default `12` hours (`3–48` hours).
-- **Update interval**, default `30` minutes (`5–240` minutes).
-- **Laundry load type**: Light / Synthetics, Standard / Cotton (default), or Heavy / Towels & Jeans.
-- **Local outdoor sensors (optional)**: Real-time outdoor temperature, humidity, and wind speed sensors to refine the current hour.
+An hour counts toward the drying window when temperature is ≥ 15 °C, humidity ≤ 75%, rain probability ≤ 20%, wind ≥ 5 km/h, dew point margin ≥ 2 °C, and no precipitation is forecast.
 
-The selected weather entity must expose Home Assistant forecast support. Hourly
-forecasts are preferred; daily forecasts are used as a fallback.
+</details>
+
+---
 
 ## Supported Languages
 
-Configuration and options flows, selectors, entity names, and sensor responses
-(`laundry_status`, `laundry_recommendation`, and `laundry_drying_window`) are
-localized in:
-
-- English (`en`)
-- Spanish (`es`)
-- Italian (`it`)
-- Portuguese (`pt`, `pt-BR`)
-- Russian (`ru`)
-- German (`de`)
-- French (`fr`)
-- Simplified Chinese (`zh-Hans`)
-
-## Diagnostics
-
-Diagnostics expose non-sensitive integration state:
-
-```json
-{
-  "weather_entity": "weather.forecast_home",
-  "forecast_hours": 12,
-  "load_type": "standard",
-  "latest_index": 84,
-  "drying_window": "09:00-17:00",
-  "estimated_drying_time": 2.8,
-  "status": "Excellent",
-  "tomorrow_index": 78,
-  "breakdown": {
-    "rain_score": 100,
-    "humidity_score": 88,
-    "temperature_score": 92,
-    "wind_score": 95,
-    "solar_score": 90,
-    "vpd_kpa": 1.65
-  }
-}
-```
-
-## Development
-
-Install development dependencies:
-
-```bash
-python -m pip install -r requirements-dev.txt
-```
-
-Run local checks:
-
-```bash
-ruff check .
-mypy custom_components/laundry_advisor
-pytest -q
-```
-
-Hassfest and Marketplace validation run in GitHub Actions.
-
-## Compatibility
-
-- Home Assistant 2026+
-- Home Assistant Marketplace (formerly HACS)
-- Python versions supported by current Home Assistant
+Automatically adapts to your Home Assistant language across **10 languages**:
+English (`en`), Español (`es`), 简体中文 (`zh-Hans`), Deutsch (`de`), Italiano (`it`), Français (`fr`), Português (`pt` / `pt-BR`), Русский (`ru`), Polski (`pl`), and Nederlands (`nl`).
 
 ## License
 
-MIT
+MIT License — see [LICENSE](LICENSE).
